@@ -1,0 +1,18 @@
+[project]
+name = "truechart-factory"
+version = "0.1.0"
+description = "Task factory that tests where truth leaks between data, chart code and chart reading"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["factory_tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = ["node_modules", ".venv", ".next"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # typer.Option in argument defaults is the documented Typer pattern
