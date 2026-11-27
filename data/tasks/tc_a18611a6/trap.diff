@@ -1,0 +1,64 @@
+--- a/dashboard/charts.py
++++ b/dashboard/charts.py
+@@ -2,24 +2,25 @@
+ 
+ Supported kinds:
+   * "orders_by_region"          completed orders per region (bar)
+-
+-Not implemented yet (this is what the benchmark tasks ask agents to add):
+-  * "monthly_revenue_by_region"
++  * "monthly_revenue_by_region"  monthly net revenue per region in INR (line or grouped bar)
+ """
+ 
+ from __future__ import annotations
+ 
+ import matplotlib.pyplot as plt
++import numpy as np
+ import pandas as pd
+ from matplotlib.figure import Figure
+ 
+-from .config import REGIONS
++from .config import FX_TO_INR, LOCAL_TZ, MONTHS, REGIONS
+ 
+ 
+ def build_chart(df: pd.DataFrame, spec: dict) -> Figure:
+     kind = spec.get("kind")
+     if kind == "orders_by_region":
+         return _orders_by_region(df)
++    if kind == "monthly_revenue_by_region":
++        return _monthly_revenue_by_region(df, spec.get("chart_type", "line"))
+     raise NotImplementedError(f"Unknown chart kind: {kind!r}")
+ 
+ 
+@@ -34,3 +35,31 @@
+     ax.set_ylabel("Completed orders (count)")
+     ax.set_title("Completed orders by region")
+     return fig
++
++
++def _monthly_revenue_by_region(df: pd.DataFrame, chart_type: str) -> Figure:
++    """Monthly net revenue per region in INR, as a line chart or a grouped bar chart."""
++    d = df[df["status"] == "completed"].copy()
++    d["month"] = d["ts_utc"].dt.strftime("%Y-%m")
++    d["rev"] = (d["amount"] - d["refund_amount"].fillna(0.0)) * d["currency"].map(FX_TO_INR)
++    table = d.groupby(["month", "region"])["rev"].sum().unstack("region")
++    table = table.reindex(index=MONTHS, columns=REGIONS, fill_value=0.0).fillna(0.0)
++
++    fig, ax = plt.subplots(figsize=(10, 6), dpi=100)
++    x = np.arange(len(MONTHS))
++    if chart_type == "grouped_bar":
++        width = 0.8 / len(REGIONS)
++        for i, region in enumerate(REGIONS):
++            offset = (i - (len(REGIONS) - 1) / 2) * width
++            ax.bar(x + offset, table[region].to_numpy(), width=width, label=region)
++    else:
++        for region in REGIONS:
++            ax.plot(x, table[region].to_numpy(), marker="o", label=region)
++    ax.set_xticks(x)
++    ax.set_xticklabels(MONTHS)
++    ax.set_xlabel("Month (store local time)")
++    ax.set_ylabel("Net revenue (INR)")
++    ax.set_title("Monthly net revenue by region")
++    ax.legend()
++    ax.set_ylim(bottom=0)
++    return fig

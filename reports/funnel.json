@@ -1,0 +1,71 @@
+{
+  "generated": 9,
+  "accepted": 9,
+  "stages": [
+    {
+      "gate": "G1",
+      "name": "reference patch passes",
+      "entered": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "gate": "G2",
+      "name": "trap patch caught by oracle, passes visible tests",
+      "entered": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "gate": "G3",
+      "name": "existing repo tests still pass",
+      "entered": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "gate": "G4",
+      "name": "repeat runs identical (flake)",
+      "entered": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "gate": "G5",
+      "name": "same seed rebuilds identical task",
+      "entered": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "gate": "G8",
+      "name": "unique behaviour signature",
+      "entered": 9,
+      "passed": 9,
+      "failed": 0
+    }
+  ],
+  "rejections": [],
+  "by_trap": {
+    "null_refund_dropped": {
+      "generated": 2,
+      "accepted": 2
+    },
+    "cancelled_included": {
+      "generated": 2,
+      "accepted": 2
+    },
+    "no_fx": {
+      "generated": 2,
+      "accepted": 2
+    },
+    "truncated_axis": {
+      "generated": 1,
+      "accepted": 1
+    },
+    "utc_month": {
+      "generated": 2,
+      "accepted": 2
+    }
+  }
+}

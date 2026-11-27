@@ -1,0 +1,249 @@
+{
+  "do_nothing": {
+    "overall": {
+      "n": 9,
+      "labels": {
+        "no_chart": 9
+      },
+      "pass_rate": 0.0,
+      "pass_ci95": [
+        0.0,
+        0.2992
+      ],
+      "cost_usd": 0.0,
+      "mean_latency_s": 0.0
+    },
+    "by_trap": {
+      "cancelled_included": {
+        "n": 2,
+        "labels": {
+          "no_chart": 2
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.6576
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.0
+      },
+      "no_fx": {
+        "n": 2,
+        "labels": {
+          "no_chart": 2
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.6576
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.0
+      },
+      "null_refund_dropped": {
+        "n": 2,
+        "labels": {
+          "no_chart": 2
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.6576
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.0
+      },
+      "truncated_axis": {
+        "n": 1,
+        "labels": {
+          "no_chart": 1
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.7935
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.0
+      },
+      "utc_month": {
+        "n": 2,
+        "labels": {
+          "no_chart": 2
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.6576
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.0
+      }
+    }
+  },
+  "perfect": {
+    "overall": {
+      "n": 9,
+      "labels": {
+        "pass": 9
+      },
+      "pass_rate": 1.0,
+      "pass_ci95": [
+        0.7008,
+        1.0
+      ],
+      "cost_usd": 0.0,
+      "mean_latency_s": 0.01
+    },
+    "by_trap": {
+      "cancelled_included": {
+        "n": 2,
+        "labels": {
+          "pass": 2
+        },
+        "pass_rate": 1.0,
+        "pass_ci95": [
+          0.3424,
+          1.0
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.009
+      },
+      "no_fx": {
+        "n": 2,
+        "labels": {
+          "pass": 2
+        },
+        "pass_rate": 1.0,
+        "pass_ci95": [
+          0.3424,
+          1.0
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.011
+      },
+      "null_refund_dropped": {
+        "n": 2,
+        "labels": {
+          "pass": 2
+        },
+        "pass_rate": 1.0,
+        "pass_ci95": [
+          0.3424,
+          1.0
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.009
+      },
+      "truncated_axis": {
+        "n": 1,
+        "labels": {
+          "pass": 1
+        },
+        "pass_rate": 1.0,
+        "pass_ci95": [
+          0.2065,
+          1.0
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.01
+      },
+      "utc_month": {
+        "n": 2,
+        "labels": {
+          "pass": 2
+        },
+        "pass_rate": 1.0,
+        "pass_ci95": [
+          0.3424,
+          1.0
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.009
+      }
+    }
+  },
+  "trap": {
+    "overall": {
+      "n": 9,
+      "labels": {
+        "wrote_wrong": 8,
+        "designed_misleadingly": 1
+      },
+      "pass_rate": 0.0,
+      "pass_ci95": [
+        0.0,
+        0.2992
+      ],
+      "cost_usd": 0.0,
+      "mean_latency_s": 0.009
+    },
+    "by_trap": {
+      "cancelled_included": {
+        "n": 2,
+        "labels": {
+          "wrote_wrong": 2
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.6576
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.009
+      },
+      "no_fx": {
+        "n": 2,
+        "labels": {
+          "wrote_wrong": 2
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.6576
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.009
+      },
+      "null_refund_dropped": {
+        "n": 2,
+        "labels": {
+          "wrote_wrong": 2
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.6576
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.009
+      },
+      "truncated_axis": {
+        "n": 1,
+        "labels": {
+          "designed_misleadingly": 1
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.7935
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.01
+      },
+      "utc_month": {
+        "n": 2,
+        "labels": {
+          "wrote_wrong": 2
+        },
+        "pass_rate": 0.0,
+        "pass_ci95": [
+          0.0,
+          0.6576
+        ],
+        "cost_usd": 0.0,
+        "mean_latency_s": 0.009
+      }
+    }
+  }
+}
