@@ -83,7 +83,7 @@ def validate(
 
 @app.command()
 def evaluate(
-    agents: str = typer.Option("perfect,do_nothing,trap", help="Comma-separated agent names"),
+    agents: str = typer.Option("perfect,do_nothing,trap", help="Comma-separated: perfect, do_nothing, trap, claude:<model>"),
     tasks_dir: Path = typer.Option(TASKS_DIR, help="Task store directory"),
     reports_dir: Path = typer.Option(REPORTS_DIR, help="Where results.json is written"),
     run_id: str = typer.Option("fake", help="Folder name under runs/ for patches and charts"),
@@ -94,6 +94,11 @@ def evaluate(
     if not tasks:
         raise typer.BadParameter("no accepted tasks; run `validate` first")
     available = fake_agents(store)
+    for a in agents.split(","):
+        if a.startswith("claude:"):  # real agent, e.g. claude:claude-sonnet-5-5 (needs ANTHROPIC_API_KEY)
+            from factory.sandbox.llm_agent import LLMAgent
+
+            available[a] = LLMAgent(model=a.split(":", 1)[1], name=a)
     unknown = [a for a in agents.split(",") if a not in available]
     if unknown:
         raise typer.BadParameter(f"unknown agents {unknown}; available: {sorted(available)}")
