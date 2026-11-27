@@ -83,7 +83,9 @@ def validate(
 
 @app.command()
 def evaluate(
-    agents: str = typer.Option("perfect,do_nothing,trap", help="Comma-separated: perfect, do_nothing, trap, claude:<model>"),
+    agents: str = typer.Option(
+        "perfect,do_nothing,trap", help="Comma-separated: perfect, do_nothing, trap, claude:<model>"
+    ),
     tasks_dir: Path = typer.Option(TASKS_DIR, help="Task store directory"),
     reports_dir: Path = typer.Option(REPORTS_DIR, help="Where results.json is written"),
     run_id: str = typer.Option("fake", help="Folder name under runs/ for patches and charts"),
