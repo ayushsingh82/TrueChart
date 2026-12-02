@@ -5,6 +5,11 @@ G2  trap patch: visible tests still pass, but the oracle gives the task's expect
 G3  existing repo tests still pass after the reference patch
 G4  flake check: N identical runs give byte-identical figure data and PNG
 G5  determinism: dataset and task rebuilt from the seed match the stored hashes and files
+G6  spec sufficiency: the requirement names everything the tests call, and BUSINESS_RULES.md states
+    the rule that avoids the trap (an agent could get it right from what it is given)
+G7  oracle check: an alternative correct implementation (written differently from the reference)
+    passes, and small injected bugs in the reference (scaled series, swapped labels, shifted months,
+    truncated or log axis) are all caught
 G8  dedupe: no two tasks share a behaviour signature (reference + trap output)
 """
 
@@ -14,14 +19,15 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from factory.config import DATASETS_DIR
+from factory.config import DATASETS_DIR, DEMO_REPO
 from factory.dataset.generate import generate_dataset
-from factory.pipeline import AttemptRecord, ensure_dataset, prepare_base, run_attempt
+from factory.pipeline import AttemptRecord, ensure_dataset, label_from, prepare_base, run_attempt
 from factory.sandbox.agents import PerfectAgent, TrapAgent
 from factory.sandbox.executor import Executor, LocalExecutor
 from factory.sandbox.workspace import apply_patch
 from factory.schemas import Task
-from factory.tasks.generate import build_task
+from factory.tasks.generate import KIND, build_task
+from factory.tasks.solutions import CHARTS_PATH, solution_source
 from factory.tasks.store import TaskStore
 
 GATE_NAMES = {
@@ -30,6 +36,8 @@ GATE_NAMES = {
     "G3": "existing repo tests still pass",
     "G4": "repeat runs identical (flake)",
     "G5": "same seed rebuilds identical task",
+    "G6": "spec states everything needed",
+    "G7": "alternative solution passes, mutants caught",
     "G8": "unique behaviour signature",
 }
 
@@ -119,6 +127,86 @@ def g5(task: Task, ctx: GateContext) -> GateResult:
     return GateResult("G5", True)
 
 
+def g6(task: Task) -> GateResult:
+    from factory.tasks.traps import TRAPS
+
+    req = task.requirement
+    needed = ["build_chart", CHARTS_PATH, KIND, task.chart_type, "BUSINESS_RULES.md"]
+    missing = [n for n in needed if n not in req]
+    if missing:
+        return GateResult("G6", False, f"requirement does not mention {missing}")
+    rules = (DEMO_REPO / "BUSINESS_RULES.md").read_text()
+    if "INR" not in rules:  # the visible test asks for an INR label
+        return GateResult("G6", False, "BUSINESS_RULES.md does not state the INR unit")
+    rule = TRAPS[task.trap].rule
+    if not rule or rule not in rules:
+        return GateResult("G6", False, f"no stated rule tells an agent how to avoid {task.trap}")
+    return GateResult("G6", True)
+
+
+_ANCHOR = "    table = table.reindex(index=MONTHS, columns=REGIONS, fill_value=0.0).fillna(0.0)\n"
+_ZERO = "    ax.set_ylim(bottom=0)\n"
+
+# name -> (find, replace) applied to the reference charts.py. Each must change what the oracle sees.
+MUTATIONS: dict[str, tuple[str, str]] = {
+    "scale_one_region": (_ANCHOR, _ANCHOR + "    table[REGIONS[0]] = table[REGIONS[0]] * 1.02\n"),
+    "swap_labels": (_ANCHOR, _ANCHOR + "    table.columns = list(reversed(REGIONS))\n"),
+    "shift_months": (_ANCHOR, _ANCHOR + "    table = table.shift(1).fillna(0.0)\n"),
+    "log_axis": (_ZERO, '    ax.set_yscale("log")\n'),
+}
+# A second correct way to compute the same table (pivot_table, Series.sub with fill_value, replace).
+_REF_BLOCK_START = '    d = df[df["status"] == "completed"].copy()\n'
+ALTERNATIVE = (
+    '    rows = df.loc[df["status"].eq("completed")]\n'
+    '    local = rows["ts_utc"].dt.tz_convert(LOCAL_TZ)\n'
+    '    net = rows["amount"].sub(rows["refund_amount"], fill_value=0.0)\n'
+    '    inr = net * rows["currency"].map(lambda c: FX_TO_INR[c])\n'
+    '    frame = pd.DataFrame({"month": local.dt.strftime("%Y-%m"), "region": rows["region"], "rev": inr})\n'
+    '    table = pd.pivot_table(frame, index="month", columns="region", values="rev", aggfunc="sum")\n'
+    "    table = table.reindex(index=MONTHS, columns=REGIONS).fillna(0.0)\n"
+)
+
+
+def alternative_source(reference: str) -> str:
+    """Replace the reference's computation block (from the status filter to the reindex) with ALTERNATIVE."""
+    start = reference.index(_REF_BLOCK_START)
+    end = reference.index(_ANCHOR) + len(_ANCHOR)
+    return reference[:start] + ALTERNATIVE + reference[end:]
+
+
+BAR_MUTATIONS = {"truncate_axis": (_ZERO, "    ax.set_ylim(bottom=float(table.to_numpy().min()) * 0.5)\n")}
+
+
+def g7(task: Task, ctx: GateContext) -> GateResult:
+    expected = ctx.store.hidden(task.id)["expected"]
+    # Mutate only the function the task adds; the base file has its own charts with similar lines.
+    full = solution_source(None)
+    cut = full.index("def _monthly_revenue_by_region")
+    head, reference = full[:cut], full[cut:]
+    mutations = {**MUTATIONS, **(BAR_MUTATIONS if task.chart_type == "grouped_bar" else {})}
+    dataset = ensure_dataset(task.seed, ctx.dataset_dir)
+    survived = []
+    with tempfile.TemporaryDirectory(prefix="tc_mut_") as tmp:
+        work = Path(tmp) / "work"
+        prepare_base(task, ctx.store, work)
+        (work / CHARTS_PATH).write_text(head + alternative_source(reference))
+        run = ctx.executor.run_chart(work, dataset, task.spec, Path(tmp) / "out_alternative")
+        label, _ = label_from(run, expected)
+        if label != "pass":
+            return GateResult("G7", False, f"a correct alternative implementation was labelled {label}")
+        for name, (find, repl) in mutations.items():
+            if reference.count(find) != 1:
+                return GateResult("G7", False, f"mutation {name} has no unique anchor in the reference")
+            (work / CHARTS_PATH).write_text(head + reference.replace(find, repl))
+            run = ctx.executor.run_chart(work, dataset, task.spec, Path(tmp) / f"out_{name}")
+            label, _ = label_from(run, expected)
+            if label == "pass":
+                survived.append(name)
+    if survived:
+        return GateResult("G7", False, f"oracle missed mutations: {survived}")
+    return GateResult("G7", True)
+
+
 def validate_task(task: Task, ctx: GateContext) -> Validation:
     """Run gates in order and stop at the first failure (the funnel counts who got how far)."""
     v = Validation(task.id)
@@ -137,7 +225,9 @@ def validate_task(task: Task, ctx: GateContext) -> Validation:
         return v
     v.signature = f"{perfect.attempt.meta['extract_sha']}:{trap.attempt.meta['extract_sha']}"
 
-    for result in (g3(perfect), g4(task, ctx), g5(task, ctx)):
+    for gate in (lambda: g3(perfect), lambda: g4(task, ctx), lambda: g5(task, ctx),
+                 lambda: g6(task), lambda: g7(task, ctx)):
+        result = gate()
         v.results.append(result)
         if not result.passed:
             break
