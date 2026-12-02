@@ -1,7 +1,7 @@
 """One attempt: agent edits a fresh copy of the repo, then tests, execution and the code oracle run.
 
 prepare repo + visible test -> agent.solve -> diff -> restore protected files -> run tests
--> run build_chart -> code oracle -> label
+-> run build_chart -> code oracle -> reading oracle (optional) -> label
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from pathlib import Path
 from factory.config import DATASETS_DIR
 from factory.dataset.generate import generate_dataset
 from factory.oracles.code_oracle import run_code_oracle
+from factory.oracles.reading import Reader, decision_flips, read_chart
 from factory.sandbox.agents import Agent
 from factory.sandbox.executor import ChartRun, Executor, LocalExecutor, TestRun
 from factory.sandbox.workspace import copy_repo, make_patch, restore_protected
@@ -76,9 +77,12 @@ def run_attempt(
     dataset_dir: Path = DATASETS_DIR,
     keep_dir: Path | None = None,
     timeout: int = 60,
+    reader: Reader | None = None,
 ) -> AttemptRecord:
     executor = executor or LocalExecutor()
-    expected = store.hidden(task.id)["expected"]
+    hidden = store.hidden(task.id)
+    expected = hidden["expected"]
+    answers = hidden.get("answers", [])
     base_attempt = {"task_id": task.id, "agent": agent.name, "trap": task.trap, "chart_type": task.chart_type}
 
     with tempfile.TemporaryDirectory(prefix="tc_") as tmp:
@@ -105,6 +109,15 @@ def run_attempt(
         )
         label, oracle = label_from(chart, expected)
 
+        # Reading oracle. Decision flips are code-only (answers read off the plotted numbers); a vision
+        # reader, if given, reads the PNG. A misread of a chart the code oracle passed is "read_wrong".
+        drawn = chart.extract if chart.status == "ok" else None
+        reading: dict = {"decision": decision_flips(drawn, answers)}
+        if reader is not None and drawn is not None:
+            reading.update(read_chart(reader, chart.png_path, drawn, answers))
+            if label == "pass" and reading["correct"] < reading["n"]:
+                label = "read_wrong"
+
         meta = {
             "visible_tests_passed": visible.passed,
             "regression_tests_passed": regression.passed,
@@ -124,8 +137,10 @@ def run_attempt(
         attempt = Attempt(
             **base_attempt,
             code_oracle=oracle,
+            reading_oracle=reading,
+            vision_model=reader.name if reader is not None else None,
             label=label,
-            cost_usd=agent_result.cost_usd,
+            cost_usd=agent_result.cost_usd + float(reading.get("cost_usd", 0.0)),
             latency_s=round(latency, 3),
             meta=meta,
         )

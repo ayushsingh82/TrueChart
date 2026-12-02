@@ -61,6 +61,11 @@ def _summary(attempts: list[Attempt]) -> dict:
     n = len(attempts)
     labels = Counter(a.label for a in attempts)
     lo, hi = wilson(labels["pass"], n)
+    drawn = [a for a in attempts if a.reading_oracle.get("decision", {}).get("n")]
+    flipped = sum(a.reading_oracle["decision"]["flips"] > 0 for a in drawn)
+    read = [a for a in attempts if a.reading_oracle.get("n")]
+    q_total = sum(a.reading_oracle["n"] for a in read)
+    q_right = sum(a.reading_oracle["correct"] for a in read)
     return {
         "n": n,
         "labels": dict(labels),
@@ -68,6 +73,12 @@ def _summary(attempts: list[Attempt]) -> dict:
         "pass_ci95": [round(lo, 4), round(hi, 4)],
         "cost_usd": round(sum(a.cost_usd for a in attempts), 6),
         "mean_latency_s": round(sum(a.latency_s for a in attempts) / n, 3) if n else 0.0,
+        # share of charted attempts where reading the chart as drawn changes at least one answer
+        "decision_flip_rate": round(flipped / len(drawn), 4) if drawn else 0.0,
+        "decision_flip_n": len(drawn),
+        # vision reader accuracy over all questions asked (None when no reader ran)
+        "read_accuracy": round(q_right / q_total, 4) if q_total else None,
+        "readers": sorted({a.vision_model for a in read if a.vision_model}),
     }
 
 

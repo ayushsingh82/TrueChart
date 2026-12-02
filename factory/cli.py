@@ -89,6 +89,9 @@ def evaluate(
     tasks_dir: Path = typer.Option(TASKS_DIR, help="Task store directory"),
     reports_dir: Path = typer.Option(REPORTS_DIR, help="Where results.json is written"),
     run_id: str = typer.Option("fake", help="Folder name under runs/ for patches and charts"),
+    reader: str = typer.Option(
+        "figure", help="Reading oracle: figure (free, reads plotted numbers), claude[:<model>], or none"
+    ),
 ) -> None:
     """Run agents on the accepted tasks and write per-agent, per-trap results."""
     store = TaskStore(tasks_dir)
@@ -105,11 +108,16 @@ def evaluate(
     if unknown:
         raise typer.BadParameter(f"unknown agents {unknown}; available: {sorted(available)}")
 
+    from factory.oracles.reading import make_reader
+
+    chart_reader = make_reader(reader)
     keep = RUNS_DIR / run_id
     attempts = []
     for name in agents.split(","):
         for task in tasks:
-            attempts.append(run_attempt(task, available[name], store, keep_dir=keep).attempt)
+            attempts.append(
+                run_attempt(task, available[name], store, keep_dir=keep, reader=chart_reader).attempt
+            )
 
     results = build_results(attempts)
     reports_dir.mkdir(parents=True, exist_ok=True)
@@ -125,7 +133,13 @@ def demo(seeds: str = typer.Option("42"), flake_runs: int = typer.Option(5)) -> 
     """generate -> validate -> evaluate with the fake agents, from a seed."""
     generate(seeds=seeds, tasks_dir=TASKS_DIR)
     validate(tasks_dir=TASKS_DIR, flake_runs=flake_runs, reports_dir=REPORTS_DIR)
-    evaluate(agents="perfect,do_nothing,trap", tasks_dir=TASKS_DIR, reports_dir=REPORTS_DIR, run_id="fake")
+    evaluate(
+        agents="perfect,do_nothing,trap",
+        tasks_dir=TASKS_DIR,
+        reports_dir=REPORTS_DIR,
+        run_id="fake",
+        reader="figure",
+    )
 
 
 if __name__ == "__main__":
