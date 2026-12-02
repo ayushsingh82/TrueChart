@@ -79,7 +79,7 @@ def check_design(extract: dict) -> dict:
         # no secondary axis unless every y axis is labelled
         "secondary_axis_labelled": (not extract["secondary_axis"])
         or all(a["ylabel"].strip() for a in extract["axes"]),
-        # a log axis must say so
+        # rule 7: a log axis must say so
         "log_axis_labelled": ax["yscale"] != "log" or "log" in ax["ylabel"].lower(),
     }
     return {"passed": all(checks.values()), "checks": checks}

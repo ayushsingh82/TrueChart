@@ -38,3 +38,9 @@ def no_fx(df: pd.DataFrame) -> pd.DataFrame:
 def cancelled_included(df: pd.DataFrame) -> pd.DataFrame:
     rev = (df["amount"] - df["refund_amount"].fillna(0.0)) * df["currency"].map(FX_TO_INR)
     return _finish(pd.DataFrame({"month": _local_month(df), "region": df["region"], "rev": rev}))
+
+
+def gross_not_net(df: pd.DataFrame) -> pd.DataFrame:
+    d = df[df["status"] == "completed"]
+    rev = d["amount"] * d["currency"].map(FX_TO_INR)  # refunds ignored
+    return _finish(pd.DataFrame({"month": _local_month(d), "region": d["region"], "rev": rev}))

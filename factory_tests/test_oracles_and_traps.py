@@ -88,11 +88,13 @@ def test_oracle_catches_data_traps(df, expected, trap, chart_type):
 
 @pytest.mark.parametrize("trap", DESIGN_TRAPS, ids=lambda t: t.name)
 def test_oracle_catches_design_traps(df, expected, trap):
-    fig = reference.render(reference.compute(df), trap.chart_type, zero_baseline=trap.zero_baseline)
+    fig = reference.render(
+        reference.compute(df), trap.chart_type, zero_baseline=trap.zero_baseline, log_scale=trap.log_scale
+    )
     result = run_code_oracle(extract_figure(fig), expected)
     assert result["series"]["match"], "design traps must keep the numbers correct"
     assert result["label"] == "designed_misleadingly"
-    assert result["design"]["checks"]["zero_baseline"] is False
+    assert result["design"]["checks"][trap.breaks] is False
 
 
 def test_oracle_flags_unreadable_figures(expected):

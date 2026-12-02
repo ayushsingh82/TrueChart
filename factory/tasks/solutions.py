@@ -54,18 +54,20 @@ def _function(trap: str | None) -> str:
     )
     refund = 'd["refund_amount"]' if trap == "null_refund_dropped" else 'd["refund_amount"].fillna(0.0)'
     fx = "" if trap == "no_fx" else ' * d["currency"].map(FX_TO_INR)'
-    ylim = (
-        "    ax.set_ylim(bottom=float(table.to_numpy().min()) * 0.9)\n"
-        if trap == "truncated_axis"
-        else "    ax.set_ylim(bottom=0)\n"
-    )
+    rev = 'd["amount"]' if trap == "gross_not_net" else f'(d["amount"] - {refund})'
+    if trap == "truncated_axis":
+        ylim = "    ax.set_ylim(bottom=float(table.to_numpy().min()) * 0.9)\n"
+    elif trap == "log_axis_unlabelled":
+        ylim = '    ax.set_yscale("log")\n'
+    else:
+        ylim = "    ax.set_ylim(bottom=0)\n"
     return (
         "\n\n"
         "def _monthly_revenue_by_region(df: pd.DataFrame, chart_type: str) -> Figure:\n"
         '    """Monthly net revenue per region in INR, as a line chart or a grouped bar chart."""\n'
         f"{status}"
         f'    d["month"] = {month}\n'
-        f'    d["rev"] = (d["amount"] - {refund}){fx}\n'
+        f'    d["rev"] = {rev}{fx}\n'
         '    table = d.groupby(["month", "region"])["rev"].sum().unstack("region")\n'
         "    table = table.reindex(index=MONTHS, columns=REGIONS, fill_value=0.0).fillna(0.0)\n"
         "\n"

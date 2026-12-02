@@ -23,7 +23,9 @@ def compute(df: pd.DataFrame) -> pd.DataFrame:
     return table.reindex(index=MONTHS, columns=REGIONS, fill_value=0.0).fillna(0.0)
 
 
-def render(data: pd.DataFrame, chart_type: str = "line", *, zero_baseline: bool = True) -> Figure:
+def render(
+    data: pd.DataFrame, chart_type: str = "line", *, zero_baseline: bool = True, log_scale: bool = False
+) -> Figure:
     """Draw `data` (rows = months, columns = regions). chart_type: "line" or "grouped_bar"."""
     fig, ax = plt.subplots(figsize=(10, 6), dpi=100)
     x = np.arange(len(data.index))
@@ -47,7 +49,9 @@ def render(data: pd.DataFrame, chart_type: str = "line", *, zero_baseline: bool 
     ax.set_title("Monthly net revenue by region")
     ax.legend()
 
-    if zero_baseline:
+    if log_scale:
+        ax.set_yscale("log")
+    elif zero_baseline:
         ax.set_ylim(bottom=0)
     else:
         ax.set_ylim(bottom=float(data.to_numpy().min()) * 0.9)
