@@ -73,7 +73,7 @@ export default async function FunnelPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel title="By trap">
           <table className="t"><thead><tr><th>Trap</th><th>Generated</th><th>Accepted</th></tr></thead>
-            <tbody>{Object.entries(f.by_trap).map(([k, v]) => (<tr key={k}><td className="font-normal">{trapTitle(k)}</td><td className="font-light tabular-nums">{v.generated}</td><td className="font-light tabular-nums">{v.accepted}</td></tr>))}</tbody></table>
+            <tbody>{Object.entries(f.by_trap).map(([k, v]) => (<tr key={k}><td><Link href={`/dashboard/tasks?trap=${k}`} className="font-normal underline-offset-4 hover:text-[var(--brand-deep)] hover:underline">{trapTitle(k)} <span aria-hidden className="text-[var(--brand)]">→</span></Link></td><td className="font-light tabular-nums">{v.generated}</td><td className="font-light tabular-nums">{v.accepted}</td></tr>))}</tbody></table>
         </Panel>
         <Panel title="Rejections" sub="Tasks dropped and the gate that dropped them">
           {f.rejections.length === 0 ? (

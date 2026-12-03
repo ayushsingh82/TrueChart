@@ -63,22 +63,58 @@ export function PanelLink({ href, children }: { href: string; children: React.Re
   );
 }
 
-export function StackedBar({ labels }: { labels: Record<string, number> }) {
+/** Dark hover/focus tooltip above its child. CSS only, so it works in server components. */
+export function Tip({ tip, children, className = "", style }: { tip: React.ReactNode; children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  return (
+    <span className={`group/tip relative ${className}`} style={style}>
+      {children}
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-xl bg-[#17171a] px-3 py-2 text-left text-xs font-light leading-snug text-white opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-150 group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-focus-within/tip:translate-y-0 group-focus-within/tip:opacity-100"
+      >
+        {tip}
+        <span aria-hidden className="absolute left-1/2 top-full -translate-x-1/2 border-[5px] border-transparent border-t-[#17171a]" />
+      </span>
+    </span>
+  );
+}
+
+/** Outcome mix as one bar. Each segment has a tooltip; with `href` it links to the matching tasks. */
+export function StackedBar({ labels, href }: { labels: Record<string, number>; href?: (label: string) => string }) {
   const entries = Object.entries(labels).filter(([, v]) => v > 0);
   const total = entries.reduce((a, [, v]) => a + v, 0) || 1;
   return (
-    <div className="flex h-4 w-full min-w-28 gap-[3px] overflow-hidden rounded-full bg-[#efeee9]">
-      {entries.map(([k, v]) => {
+    <div className="flex h-4 w-full min-w-28 gap-[3px] rounded-full bg-[#efeee9]">
+      {entries.map(([k, v], i) => {
         const w = (v / total) * 100;
-        return (
-          <div
-            key={k}
-            title={`${LABELS[k]?.text ?? k}: ${v} (${w.toFixed(0)}%)`}
-            className="grid h-full place-items-center first:rounded-l-full last:rounded-r-full"
-            style={{ width: `${w}%`, background: LABELS[k]?.color ?? "var(--muted)" }}
+        const l = LABELS[k] ?? { text: nice(k), color: "var(--muted)" };
+        const seg = (
+          <span
+            className={`grid h-full w-full place-items-center transition-[filter,transform] duration-150 group-hover/tip:brightness-110 ${href ? "group-hover/tip:scale-y-[1.35]" : ""} ${i === 0 ? "rounded-l-full" : ""} ${i === entries.length - 1 ? "rounded-r-full" : ""}`}
+            style={{ background: l.color }}
           >
             {w >= 12 && <span className="text-[10px] font-medium tabular-nums text-white/95">{v}</span>}
-          </div>
+          </span>
+        );
+        return (
+          <Tip
+            key={k}
+            className="flex h-full"
+            style={{ width: `${w}%` }}
+            tip={
+              <>
+                <span className="flex items-center gap-1.5 font-normal"><span className="size-2 rounded-full" style={{ background: l.color }} />{l.text}</span>
+                <span className="mt-0.5 block tabular-nums text-white/70">{v} of {total} attempts · {w.toFixed(0)}%</span>
+                {href && <span className="mt-0.5 block text-[#4fd88c]">Click to see these tasks →</span>}
+              </>
+            }
+          >
+            {href ? (
+              <Link href={href(k)} aria-label={`${l.text}: ${v}`} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]">{seg}</Link>
+            ) : (
+              <span className="absolute inset-0">{seg}</span>
+            )}
+          </Tip>
         );
       })}
     </div>
@@ -86,15 +122,25 @@ export function StackedBar({ labels }: { labels: Record<string, number> }) {
 }
 
 export function CIBar({ rate, ci }: { rate: number; ci: [number, number] }) {
+  const p = (x: number) => `${(x * 100).toFixed(1)}%`;
   return (
     <div className="relative w-full min-w-28 pb-4">
-      <div className="relative h-3 rounded-full bg-[#efeee9]" title={`${(rate * 100).toFixed(0)}% (95% CI ${(ci[0] * 100).toFixed(0)}–${(ci[1] * 100).toFixed(0)}%)`}>
+      <div className="relative h-3 rounded-full bg-[#efeee9]">
         {[25, 50, 75].map((t) => <span key={t} aria-hidden className="absolute inset-y-0 w-px bg-white" style={{ left: `${t}%` }} />)}
-        <div className="absolute inset-y-0 rounded-full bg-[var(--brand)] opacity-30" style={{ left: `${ci[0] * 100}%`, width: `${Math.max(1.5, (ci[1] - ci[0]) * 100)}%` }} />
-        <div
-          className="absolute top-1/2 size-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-[var(--brand-deep)] shadow-[0_2px_6px_rgba(0,60,30,0.3)]"
+        <Tip
+          className="!absolute inset-y-0 block"
+          style={{ left: `${ci[0] * 100}%`, width: `${Math.max(1.5, (ci[1] - ci[0]) * 100)}%` }}
+          tip={<><span className="font-normal">95% interval</span><span className="mt-0.5 block tabular-nums text-white/70">{p(ci[0])} – {p(ci[1])}</span></>}
+        >
+          <span className="block h-full w-full rounded-full bg-[var(--brand)] opacity-30 transition-opacity group-hover/tip:opacity-50" />
+        </Tip>
+        <Tip
+          className="!absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
           style={{ left: `${Math.min(100, Math.max(0, rate * 100))}%` }}
-        />
+          tip={<><span className="font-normal">Observed pass rate {p(rate)}</span><span className="mt-0.5 block tabular-nums text-white/70">Wilson 95% CI {p(ci[0])} – {p(ci[1])}</span></>}
+        >
+          <span tabIndex={0} className="block size-[18px] cursor-help rounded-full border-[3px] border-white bg-[var(--brand-deep)] shadow-[0_2px_6px_rgba(0,60,30,0.3)] outline-none transition-transform hover:scale-125 focus-visible:scale-125" />
+        </Tip>
       </div>
       <div aria-hidden className="absolute inset-x-0 bottom-0 flex justify-between text-[10px] font-light tabular-nums text-[#b0afa9]">
         <span>0%</span><span>50%</span><span>100%</span>

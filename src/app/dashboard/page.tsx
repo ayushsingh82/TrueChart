@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { getFunnel, getResults, getTasks, getAttempts, pct, nice, LABELS, trapTitle } from "@/lib/data";
-import { PageHead, Stat, Panel, PanelLink, StackedBar, CIBar, Legend } from "@/components/ui";
+import { PageHead, Stat, Panel, PanelLink, StackedBar, CIBar, Legend, Tip } from "@/components/ui";
 
 export default async function Overview() {
   await connection(); // reports change between runs: read them per request
@@ -73,7 +73,7 @@ export default async function Overview() {
                     <span className="text-xs font-light text-[#8e8d88]">pass · n={a.overall.n}</span>
                   </span>
                 </div>
-                <StackedBar labels={a.overall.labels} />
+                <StackedBar labels={a.overall.labels} href={(l) => `/dashboard/tasks?agent=${name}&label=${l}`} />
               </div>
             ))}
           </div>
@@ -111,19 +111,22 @@ export default async function Overview() {
                 return (
                   <tr key={k}>
                     <td>
-                      <span className="flex items-center gap-2.5">
+                      <Link href={`/dashboard/tasks?trap=${k}`} className="group/row flex items-center gap-2.5 hover:text-[var(--brand-deep)]">
                         <span className={`size-2 rounded-full ${design ? "bg-[#e08a00]" : "bg-[var(--brand)]"}`} />
-                        <span className="font-normal">{trapTitle(k)}</span>
-                      </span>
+                        <span className="font-normal underline-offset-4 group-hover/row:underline">{trapTitle(k)}</span>
+                        <span aria-hidden className="text-[var(--brand)] opacity-0 transition-opacity group-hover/row:opacity-100">→</span>
+                      </Link>
                     </td>
                     <td><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${design ? "bg-[#fff3df] text-[#b26d00]" : "bg-[var(--brand-tint)] text-[var(--brand-deep)]"}`}>{kind}</span></td>
                     <td className="text-right font-light tabular-nums">{v.generated}</td>
                     <td className="text-right font-light tabular-nums">{v.accepted}</td>
                     <td>
                       <span className="flex items-center gap-3">
-                        <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#efeee9]">
-                          <span className={`block h-full rounded-full ${design ? "bg-[#e08a00]" : "bg-[var(--brand)]"}`} style={{ width: `${kept * 100}%` }} />
-                        </span>
+                        <Tip className="flex flex-1" tip={<><span className="font-normal">{trapTitle(k)}</span><span className="mt-0.5 block tabular-nums text-white/70">{v.accepted} of {v.generated} kept after G1–G{f.stages.length}</span></>}>
+                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#efeee9]">
+                            <span className={`block h-full rounded-full ${design ? "bg-[#e08a00]" : "bg-[var(--brand)]"}`} style={{ width: `${kept * 100}%` }} />
+                          </span>
+                        </Tip>
                         <span className="w-10 text-right text-xs font-light tabular-nums text-[#55544f]">{pct(kept)}</span>
                       </span>
                     </td>

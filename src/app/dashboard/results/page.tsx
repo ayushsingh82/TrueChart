@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getResults, nice, pct, LABELS, trapTitle } from "@/lib/data";
-import { PageHead, Panel, StackedBar, Legend, CIBar } from "@/components/ui";
+import Link from "next/link";
+import { PageHead, Panel, StackedBar, Legend, CIBar, Tip } from "@/components/ui";
 
 const ATTR = ["wrote_wrong", "designed_misleadingly", "read_wrong"];
 
@@ -24,7 +25,7 @@ export default async function ResultsPage() {
                   <td className="font-light tabular-nums">{o.n}</td>
                   <td className="text-lg font-light tracking-[-0.4px] tabular-nums">{pct(o.pass_rate)}</td>
                   <td><CIBar rate={o.pass_rate} ci={o.pass_ci95} /><p className="mt-1 text-[11px] font-light text-[#8e8d88] tabular-nums">{pct(o.pass_ci95[0])} – {pct(o.pass_ci95[1])}</p></td>
-                  <td><StackedBar labels={o.labels} /></td>
+                  <td><StackedBar labels={o.labels} href={(l) => `/dashboard/tasks?agent=${a}&label=${l}`} /></td>
                   <td className="font-light tabular-nums">{o.read_accuracy == null ? <span className="text-[#b9b8b3]" title="No vision reader in this run">–</span> : pct(o.read_accuracy)}</td>
                   <td className="font-light tabular-nums">${o.cost_usd.toFixed(2)}</td>
                   <td className="font-light tabular-nums">{o.mean_latency_s.toFixed(2)}s</td>
@@ -48,9 +49,15 @@ export default async function ResultsPage() {
                     const v = (b.labels[k] ?? 0) / Math.max(1, b.n);
                     return (
                       <td key={k}>
-                        <span className="inline-block min-w-14 rounded-lg px-2 py-1 text-center text-xs font-normal tabular-nums" style={{ background: v ? `color-mix(in srgb, ${LABELS[k].color} ${Math.round(12 + v * 60)}%, white)` : "#f5f4f0", color: v > 0.5 ? "#fff" : v ? LABELS[k].color : "#b9b8b3" }}>
-                          {pct(v)}
-                        </span>
+                        <Tip tip={<><span className="font-normal">{LABELS[k].text}</span><span className="mt-0.5 block tabular-nums text-white/70">{nice(a)} on {trapTitle(t)}: {b.labels[k] ?? 0} of {b.n}</span>{v > 0 && <span className="mt-0.5 block text-[#4fd88c]">Click to see these tasks →</span>}</>}>
+                          <Link
+                            href={`/dashboard/tasks?trap=${t}&agent=${a}&label=${k}`}
+                            className={`inline-block min-w-14 rounded-lg px-2 py-1 text-center text-xs font-normal tabular-nums transition-transform hover:scale-110 hover:shadow-md ${v ? "" : "pointer-events-none"}`}
+                            style={{ background: v ? `color-mix(in srgb, ${LABELS[k].color} ${Math.round(12 + v * 60)}%, white)` : "#f5f4f0", color: v > 0.5 ? "#fff" : v ? LABELS[k].color : "#b9b8b3" }}
+                          >
+                            {pct(v)}
+                          </Link>
+                        </Tip>
                       </td>
                     );
                   };
@@ -103,14 +110,14 @@ export default async function ResultsPage() {
             <tbody>
               {traps.map((t) => (
                 <tr key={t}>
-                  <td className="font-normal">{trapTitle(t)}</td>
+                  <td><Link href={`/dashboard/tasks?trap=${t}`} className="font-normal underline-offset-4 hover:text-[var(--brand-deep)] hover:underline">{trapTitle(t)}</Link></td>
                   {agents.map((a) => {
                     const b = r[a].by_trap[t];
                     if (!b) return <td key={a} className="muted">–</td>;
                     const c = b.pass_rate >= 0.8 ? "#00a651" : b.pass_rate >= 0.4 ? "#e08a00" : "#e5484d";
                     return (
                       <td key={a}>
-                        <span className="font-normal tabular-nums" style={{ color: c }}>{pct(b.pass_rate)}</span>
+                        <Link href={`/dashboard/tasks?trap=${t}&agent=${a}`} className="font-normal tabular-nums underline-offset-4 hover:underline" style={{ color: c }}>{pct(b.pass_rate)}</Link>
                         <span className="ml-2 text-xs font-light text-[#8e8d88] tabular-nums">n={b.n} · {pct(b.pass_ci95[0])}–{pct(b.pass_ci95[1])}</span>
                       </td>
                     );
