@@ -1,24 +1,68 @@
 @import "tailwindcss";
 
+/* TrueChart palette: one green brand, warm off-white page, outcome colours for attribution. */
 :root {
-  --bg: #f6f7f9; --panel: #ffffff; --line: #e4e7ec; --fg: #101828; --muted: #667085;
-  --brand: #4f46e5; --ok: #12a05c; --bad: #d92d20; --warn: #dc8a06; --info: #2e7cf6;
+  --bg: #f7f7f3;
+  --panel: #ffffff;
+  --line: #e7e6e0;
+  --fg: #17171a;
+  --muted: #6b6a65;
+  --brand: #00a651;
+  --brand-deep: #00602f;
+  --brand-tint: #e6f7ec;
+  --ok: #00a651;
+  --bad: #e5484d;
+  --warn: #e08a00;
+  --info: #3e63dd;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0d12; --panel: #12151c; --line: #222733; --fg: #eef0f4; --muted: #8b93a7;
-    --brand: #8b85ff; --ok: #34c77b; --bad: #f2615a; --warn: #f0b13a; --info: #5b9bff;
-  }
-}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-tint: var(--brand-tint);
 }
-body { background: var(--bg); color: var(--fg); font-family: var(--font-geist-sans), system-ui, sans-serif; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Dashboard primitives ---- */
+.card { background: var(--panel); border-radius: 24px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02); outline: 1px solid rgba(0, 0, 0, 0.05); }
 .muted { color: var(--muted); }
-table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.t th { text-align: left; font-weight: 500; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-table.t td { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.t th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #8e8d88; padding: 12px 18px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.t td { padding: 12px 18px; border-bottom: 1px solid var(--line); }
 table.t tr:last-child td { border-bottom: 0; }
-table.t tbody tr:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+table.t tbody tr { transition: background 0.15s; }
+table.t tbody tr:hover { background: #f8faf8; }
+
+/* ---- Landing animations ---- */
+@keyframes lp-word { from { transform: translateY(110%); } to { transform: translateY(0); } }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes lp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+@keyframes lp-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes lp-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes lp-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes lp-draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+@keyframes lp-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.lp-word { display: inline-block; animation: lp-word 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.lp-rise { animation: lp-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lp-pop { animation: lp-pop 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lp-bob { animation: lp-bob 3s ease-in-out infinite; }
+.lp-drift { animation: lp-drift 60s linear infinite; }
+.lp-carousel:hover .lp-drift { animation-play-state: paused; }
+.lp-grow { transform-origin: bottom; animation: lp-grow 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lp-draw { stroke-dasharray: 400; animation: lp-draw 2.2s ease-out both; }
+.lp-blink { animation: lp-blink 1.6s ease-in-out infinite; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-word, .lp-rise, .lp-pop, .lp-bob, .lp-drift, .lp-grow, .lp-draw, .lp-blink { animation: none; }
+  .lp-draw { stroke-dashoffset: 0; }
+  html { scroll-behavior: auto; }
+}
