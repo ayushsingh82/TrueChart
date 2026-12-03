@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Logo, Wordmark } from "@/components/Logo";
 
 const LINKS = [
+  ["Try it", "#try"],
   ["How it works", "#how"],
   ["Why trust it", "#why"],
   ["Attribution", "#attribution"],

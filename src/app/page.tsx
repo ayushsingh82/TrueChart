@@ -2,6 +2,7 @@ import { Hero, type Summary } from "@/components/landing/Hero";
 import { Nav } from "@/components/landing/Nav";
 import { Attribution, Bento, Faq, Finale, Steps, Traps, type TrapCard } from "@/components/landing/Sections";
 import { Statement } from "@/components/landing/Statement";
+import { Playground } from "@/components/landing/Playground";
 import type { GlyphName } from "@/components/landing/Glyph";
 import { getAttempts, getFunnel, getResults, getTasks, TRAP_INFO, trapTitle } from "@/lib/data";
 
@@ -59,6 +60,7 @@ export default function Landing() {
             ["the real", { glyph: "bars", tone: "green" }, "numbers."],
           ]}
         />
+        <Playground />
         <Bento s={s} />
         <Steps />
         <Attribution />

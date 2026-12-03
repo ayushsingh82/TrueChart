@@ -15,12 +15,10 @@ export type Summary = {
 
 // Glass coins around the headline: position in % of the hero, size in px.
 const COINS: { g: GlyphName; left: string; top: string; size: number; depth: number; blur?: boolean }[] = [
-  { g: "bars", left: "8%", top: "26%", size: 104, depth: 0.6 },
-  { g: "check", left: "18%", top: "50%", size: 76, depth: 0.9 },
-  { g: "eye", left: "3%", top: "46%", size: 48, depth: 0.3, blur: true },
-  { g: "line", left: "80%", top: "22%", size: 116, depth: 0.7 },
-  { g: "code", left: "75%", top: "52%", size: 84, depth: 1 },
-  { g: "axis", left: "90%", top: "42%", size: 54, depth: 0.35, blur: true },
+  { g: "bars", left: "6%", top: "22%", size: 96, depth: 0.6 },
+  { g: "check", left: "12%", top: "44%", size: 64, depth: 0.9 },
+  { g: "line", left: "84%", top: "20%", size: 100, depth: 0.7 },
+  { g: "code", left: "80%", top: "44%", size: 70, depth: 1 },
 ];
 
 // Duotone illustrations for the hero coins: filled shapes with brand gradients,
@@ -97,7 +95,7 @@ function CoinIcon({ name }: { name: GlyphName }) {
 // Mini UI tiles that drift under the hero. They mirror real dashboard views.
 function Tile({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-[168px] w-[248px] shrink-0 flex-col justify-between rounded-[24px] bg-white/85 p-4 text-[#17171a] shadow-[0_18px_50px_rgba(0,70,30,0.18)] ring-1 ring-white/70 backdrop-blur-xl md:h-[190px] md:w-[290px] md:p-5">
+    <div className="flex h-[156px] w-[236px] shrink-0 flex-col justify-between rounded-[24px] bg-white/85 p-4 text-[#17171a] shadow-[0_18px_50px_rgba(0,70,30,0.18)] ring-1 ring-white/70 backdrop-blur-xl md:h-[172px] md:w-[264px] md:p-5">
       {children}
     </div>
   );
@@ -157,7 +155,7 @@ function TileRow({ s }: { s: Summary }) {
 
 export function Hero({ s }: { s: Summary }) {
   return (
-    <section id="top" className="relative isolate flex min-h-[760px] flex-col overflow-x-clip md:h-[100svh] md:max-h-[1000px] md:min-h-[600px]">
+    <section id="top" className="relative isolate flex min-h-[880px] flex-col overflow-x-clip md:min-h-[max(100svh,860px)]">
       {/* Sky: deep green fading to the page white, with soft clouds. */}
       <div aria-hidden className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,#00602f_0%,#00a651_28%,#4fd88c_58%,#cdf3dc_80%,#fdfdfc_96%)]" />
       <div aria-hidden className="absolute -left-[10%] top-[34%] -z-10 h-40 w-[55%] rounded-full bg-white/35 blur-3xl" />
@@ -184,7 +182,7 @@ export function Hero({ s }: { s: Summary }) {
         </Parallax>
       ))}
 
-      <div className="mx-auto flex max-w-[960px] flex-col items-center gap-5 px-4 pt-[130px] text-center md:pt-[clamp(96px,16vh,150px)]">
+      <div className="mx-auto flex max-w-[960px] flex-col items-center gap-7 px-4 pt-[140px] text-center md:pt-[clamp(130px,20vh,190px)]">
         <p className="lp-rise rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white ring-1 ring-white/30 backdrop-blur" style={{ animationDelay: "0.1s" }}>
           Coding + Visual task factory
         </p>
@@ -192,11 +190,11 @@ export function Hero({ s }: { s: Summary }) {
           <Words text="Charts that pass tests" /> <br />
           <span className="font-extralight italic text-white/75"><Words text="can still lie." delay={0.35} /></span>
         </h1>
-        <p className="lp-rise max-w-[640px] text-balance text-[17px] font-light leading-[1.65] tracking-[-0.1px] text-white [text-shadow:0_1px_14px_rgba(0,50,20,0.35)] md:text-[20px]" style={{ animationDelay: "0.55s" }}>
+        <p className="lp-rise max-w-[560px] text-balance text-[16px] font-light leading-[1.7] tracking-[-0.1px] text-white/95 [text-shadow:0_1px_14px_rgba(0,50,20,0.35)] md:text-[18px]" style={{ animationDelay: "0.55s" }}>
           TrueChart generates chart tasks with hidden traps, lets AI agents build them, checks every number against
           seeded ground truth, and tells you where the truth leaked: the code, the design, or the reading.
         </p>
-        <div className="lp-rise flex flex-wrap justify-center gap-3 pt-2" style={{ animationDelay: "0.7s" }}>
+        <div className="lp-rise flex flex-wrap justify-center gap-3 pt-1" style={{ animationDelay: "0.7s" }}>
           <Link href="/dashboard" className="rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold text-[#17171a] shadow-[0_10px_30px_rgba(0,60,20,0.25)] transition-transform hover:-translate-y-0.5">
             Open the dashboard
           </Link>
@@ -206,8 +204,8 @@ export function Hero({ s }: { s: Summary }) {
         </div>
       </div>
 
-      <div className="lp-carousel lp-rise mt-auto overflow-hidden pt-8 [mask-image:linear-gradient(180deg,#000_70%,transparent)] md:pt-4" style={{ animationDelay: "0.9s" }} aria-hidden>
-        <div className="lp-drift flex w-max gap-4 pb-6 pl-4">
+      <div className="lp-carousel lp-rise mt-auto overflow-hidden pt-20 [mask-image:linear-gradient(180deg,#000_70%,transparent)] md:pt-24" style={{ animationDelay: "0.9s" }} aria-hidden>
+        <div className="lp-drift flex w-max gap-6 pb-8 pl-6">
           <TileRow s={s} />
           <TileRow s={s} />
         </div>
