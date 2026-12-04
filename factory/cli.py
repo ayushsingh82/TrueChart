@@ -92,6 +92,7 @@ def evaluate(
     reader: str = typer.Option(
         "figure", help="Reading oracle: figure (free, reads plotted numbers), claude[:<model>], or none"
     ),
+    executor: str = typer.Option("local", help="Where agent code runs: local or docker (judge image)"),
 ) -> None:
     """Run agents on the accepted tasks and write per-agent, per-trap results."""
     store = TaskStore(tasks_dir)
@@ -109,14 +110,18 @@ def evaluate(
         raise typer.BadParameter(f"unknown agents {unknown}; available: {sorted(available)}")
 
     from factory.oracles.reading import make_reader
+    from factory.sandbox.executor import make_executor
 
     chart_reader = make_reader(reader)
+    runner = make_executor(executor)
     keep = RUNS_DIR / run_id
     attempts = []
     for name in agents.split(","):
         for task in tasks:
             attempts.append(
-                run_attempt(task, available[name], store, keep_dir=keep, reader=chart_reader).attempt
+                run_attempt(
+                    task, available[name], store, keep_dir=keep, reader=chart_reader, executor=runner
+                ).attempt
             )
 
     results = build_results(attempts)
@@ -139,6 +144,7 @@ def demo(seeds: str = typer.Option("42"), flake_runs: int = typer.Option(5)) -> 
         reports_dir=REPORTS_DIR,
         run_id="fake",
         reader="figure",
+        executor="local",
     )
 
 
