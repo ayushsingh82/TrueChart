@@ -4,7 +4,7 @@
 
 TrueChart is a task factory for the [Innodata AI Hackathon 2026](https://hack2skill.com). It generates chart-building tasks with hidden traps, lets AI agents attempt them in a sandbox, verifies the results with code (not LLM judges), and tells you which link in the chain broke: **the model wrote it wrong, designed it misleadingly, or read it wrong.**
 
-> Status: planning and scaffold. The design is documented in [`docs/`](./docs); the factory and dashboard are not built yet. See [Status](#status).
+> Status: factory, gates, baseline agents and dashboard work end to end on seeded tasks. Real-model runs need API keys. See [Status](#status).
 
 ---
 
@@ -79,38 +79,39 @@ src/        Next.js dashboard (App Router)
 data/       generated tasks, patches, images, cache
 reports/    funnel.json, results.json, attribution.json, ablation.json
 runs/       per-run attempts and manifests (git-ignored)
-docker/     agent and judge container images
+docker/     judge container image (judge.Dockerfile)
 docs/       design documents
 ```
 
-Dashboard routes: `/`, `/funnel`, `/results`, `/attribution`, `/ablation`, `/tasks`, `/tasks/[id]`, `/method`.
+Site routes: `/` (landing), `/dashboard` (overview), `/dashboard/funnel`, `/dashboard/results` (leaderboard, attribution matrix, decision flips), `/dashboard/tasks` (filter by trap), `/dashboard/tasks/[id]`, `/dashboard/audit` (G9 human audit), `/dashboard/method`.
 
 ## Status
 
 | Area | State |
 |---|---|
 | Design docs | Written |
-| Next.js scaffold | Done (Next.js 16, React 19, TypeScript, Tailwind) |
-| Dataset generator, tasks, gates | Not started |
-| Sandbox and agent harness | Not started |
-| Oracles and attribution | Not started |
-| Dashboard pages | Not started |
-| Results | None yet. No numbers are claimed anywhere in this repo. |
+| Dataset generator, truth (pandas + SQL), demo repo | Done |
+| Tasks, 7 traps (5 data, 2 design), gates G1-G8, funnel | Done |
+| Human audit (G9) | Audit page in the dashboard saves to `reports/audit.json`; needs a person to review |
+| Sandbox: local subprocess (default) and Docker judge (`--executor docker`: no network, CPU/memory/PID limits, read-only root) | Done; Docker path verified end to end |
+| Fake agents (perfect / trap / do-nothing), Claude agent adapter | Done; Claude runs need `ANTHROPIC_API_KEY` |
+| Code oracle (series + design rules) and attribution | Done |
+| Reading oracle | Figure reader (free) and decision-flip metric run every time; Claude vision reader built and tested with a fake client, not yet run (no key) |
+| Landing page and dashboard | Done (green theme, live from `reports/` and `runs/`) |
+| Results | Baseline agents only. No model numbers are claimed anywhere in this repo. |
 
 Schedule: 10 days from 26 Nov to the 6 Dec 2026 deadline (11:59 PM IST). See [`docs/plan.md`](./docs/plan.md).
 
 ## Running it
 
-The pipeline commands below are the planned interface and do not exist yet:
-
 ```bash
-python -m factory.cli generate --seed 42 --n 60
-python -m factory.cli validate
-python -m factory.cli evaluate --agents perfect,do_nothing,<models>
-python -m factory.cli report
+make setup                                  # Python venv + deps
+make demo                                   # generate -> validate -> evaluate (seeds 42-45)
+make docker-image                           # optional: judge container for --executor docker
+.venv/bin/python -m factory.cli evaluate --agents perfect,do_nothing,trap,claude:<model> --reader claude:<vision-model>
 ```
 
-The dashboard scaffold runs today:
+Then the site:
 
 ```bash
 npm install
