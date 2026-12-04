@@ -1,71 +1,93 @@
 {
-  "generated": 9,
-  "accepted": 9,
+  "generated": 48,
+  "accepted": 48,
   "stages": [
     {
       "gate": "G1",
       "name": "reference patch passes",
-      "entered": 9,
-      "passed": 9,
+      "entered": 48,
+      "passed": 48,
       "failed": 0
     },
     {
       "gate": "G2",
       "name": "trap patch caught by oracle, passes visible tests",
-      "entered": 9,
-      "passed": 9,
+      "entered": 48,
+      "passed": 48,
       "failed": 0
     },
     {
       "gate": "G3",
       "name": "existing repo tests still pass",
-      "entered": 9,
-      "passed": 9,
+      "entered": 48,
+      "passed": 48,
       "failed": 0
     },
     {
       "gate": "G4",
       "name": "repeat runs identical (flake)",
-      "entered": 9,
-      "passed": 9,
+      "entered": 48,
+      "passed": 48,
       "failed": 0
     },
     {
       "gate": "G5",
       "name": "same seed rebuilds identical task",
-      "entered": 9,
-      "passed": 9,
+      "entered": 48,
+      "passed": 48,
+      "failed": 0
+    },
+    {
+      "gate": "G6",
+      "name": "spec states everything needed",
+      "entered": 48,
+      "passed": 48,
+      "failed": 0
+    },
+    {
+      "gate": "G7",
+      "name": "alternative solution passes, mutants caught",
+      "entered": 48,
+      "passed": 48,
       "failed": 0
     },
     {
       "gate": "G8",
       "name": "unique behaviour signature",
-      "entered": 9,
-      "passed": 9,
+      "entered": 48,
+      "passed": 48,
       "failed": 0
     }
   ],
   "rejections": [],
   "by_trap": {
-    "null_refund_dropped": {
-      "generated": 2,
-      "accepted": 2
+    "gross_not_net": {
+      "generated": 8,
+      "accepted": 8
     },
     "cancelled_included": {
-      "generated": 2,
-      "accepted": 2
-    },
-    "no_fx": {
-      "generated": 2,
-      "accepted": 2
+      "generated": 8,
+      "accepted": 8
     },
     "truncated_axis": {
-      "generated": 1,
-      "accepted": 1
+      "generated": 4,
+      "accepted": 4
+    },
+    "no_fx": {
+      "generated": 8,
+      "accepted": 8
+    },
+    "null_refund_dropped": {
+      "generated": 8,
+      "accepted": 8
+    },
+    "log_axis_unlabelled": {
+      "generated": 4,
+      "accepted": 4
     },
     "utc_month": {
-      "generated": 2,
-      "accepted": 2
+      "generated": 8,
+      "accepted": 8
     }
   }
 }

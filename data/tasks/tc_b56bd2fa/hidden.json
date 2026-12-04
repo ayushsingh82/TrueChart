@@ -1,0 +1,59 @@
+{
+  "answers": [
+    {
+      "answer": "North",
+      "q": "Which region had the highest net revenue in 2025-05? Answer with the region name only."
+    },
+    {
+      "answer": "West",
+      "q": "Which region had the lowest net revenue in 2025-01? Answer with the region name only."
+    },
+    {
+      "answer": "rose",
+      "q": "Did West's net revenue rise or fall from 2025-01 to 2025-04? Answer 'rose' or 'fell'."
+    }
+  ],
+  "dataset_sha256": "ef91cd24413eb5ff693915d8f2c05bf93748456bf22848733d5caae9592318d7",
+  "expected": {
+    "East": [
+      185335.03,
+      254947.4,
+      278840.97,
+      245717.23,
+      292372.25,
+      266971.31
+    ],
+    "North": [
+      486698.15,
+      491411.78,
+      520660.6,
+      390211.05,
+      576866.04,
+      619651.8
+    ],
+    "South": [
+      253633.45,
+      293638.32,
+      314749.23,
+      257771.04,
+      324115.54,
+      334053.51
+    ],
+    "West": [
+      145590.87,
+      187823.19,
+      221990.53,
+      148861.5,
+      197857.15,
+      166259.76
+    ]
+  },
+  "months": [
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06"
+  ]
+}

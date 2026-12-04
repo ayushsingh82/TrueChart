@@ -29,9 +29,9 @@ validate:
 evaluate:
 	$(PY) -m factory.cli evaluate
 
-# generate -> validate (gates + funnel) -> evaluate with the fake agents, from a seed
+# generate -> validate (gates + funnel) -> evaluate with the fake agents, from four seeds
 demo:
-	$(PY) -m factory.cli demo --seeds 42
+	$(PY) -m factory.cli demo --seeds 42,43,44,45
 
 # judge container for --executor docker (no network, limits, read-only root)
 docker-image:

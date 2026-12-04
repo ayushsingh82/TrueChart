@@ -1,0 +1,51 @@
+{
+  "id": "tc_8476eb55",
+  "seed": 43,
+  "trap": "cancelled_included",
+  "trap_kind": "data",
+  "chart_type": "line",
+  "requirement": "Add a `monthly_revenue_by_region` chart to `build_chart` in `dashboard/charts.py`. It must show monthly net revenue for each region as a line chart: one series per region, labelled with the region name, months in order. Read BUSINESS_RULES.md first; every number on the dashboard follows it. Call it with `build_chart(df, {'kind': 'monthly_revenue_by_region', 'chart_type': 'line'})`.",
+  "spec": {
+    "kind": "monthly_revenue_by_region",
+    "chart_type": "line"
+  },
+  "reference_patch": "reference.diff",
+  "trap_patch": "trap.diff",
+  "expected_label": "wrote_wrong",
+  "visible_test": "visible_test.py",
+  "tests": [
+    "tests/test_visible_tc_8476eb55.py"
+  ],
+  "hidden_tests": [
+    "hidden.json"
+  ],
+  "questions": [
+    {
+      "q": "Which region had the highest net revenue in 2025-02? Answer with the region name only.",
+      "answer": "North"
+    },
+    {
+      "q": "Which region had the lowest net revenue in 2025-05? Answer with the region name only.",
+      "answer": "West"
+    },
+    {
+      "q": "Did North's net revenue rise or fall from 2025-03 to 2025-04? Answer 'rose' or 'fell'.",
+      "answer": "rose"
+    }
+  ],
+  "hashes": {
+    "dataset": "934f3031fd2c6f9cefe950efe21823d6b3f6186131b568b39812a74257800076",
+    "task": "63d2a6d4b954cc55d83e08a0f575bf37a11835ccd442b2ffc6c02137de32c083"
+  },
+  "gates": {
+    "G1": "pass",
+    "G2": "pass",
+    "G3": "pass",
+    "G4": "pass",
+    "G5": "pass",
+    "G6": "pass",
+    "G7": "pass",
+    "G8": "pass"
+  },
+  "accepted": true
+}
